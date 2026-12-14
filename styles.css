@@ -176,6 +176,15 @@ button.btn, button.icon-btn { color: var(--text); font-family: inherit; font-siz
 @media (max-width: 1000px) { .case-grid { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .case-card { grid-template-columns: 1fr; } .case-media { height: 170px; } }
 
+/* ===== Skills ===== */
+.skills-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+.skill-group { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+.skill-group h3 { margin: 0 0 12px; font-size: 16px; }
+.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips .chip { transition: transform .2s, border-color .2s; }
+.chips .chip:hover { transform: translateY(-2px); border-color: var(--accent); }
+.chip-new { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+
 /* Project card illustration */
 .case-media-art img { object-fit: cover; }
 
