@@ -94,6 +94,12 @@ h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.08; letter-spacing: -0.02
 .hero-visual.paused .orbit, .hero-visual.paused .orbit-logo > i, .hero-visual.paused .chip-float { animation-play-state: paused; }
 @media (max-width: 900px) { .orbit-logo { --s: 30px; } .orbit-3 .orbit-logo { --s: 26px; } }
 
+/* ===== Hero space backdrop (canvas behind the orbits) ===== */
+.hero-visual { position: relative; }
+.space-canvas { position: absolute; left: 50%; top: 50%; width: 150%; height: 135%; transform: translate(-50%, -50%); pointer-events: none; z-index: 0; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); }
+.orbit-card { z-index: 1; }
+@media (max-width: 900px) { .space-canvas { width: 125%; height: 125%; } }
+
 /* ===== Footer ===== */
 .site-footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 14px; }
 .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }

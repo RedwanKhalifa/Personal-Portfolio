@@ -272,3 +272,90 @@ window.RK.getVisitor = function () {
   if ("IntersectionObserver" in window) new IntersectionObserver(es => { onscreen = es[0].isIntersecting; update(); }).observe(vis);
   document.addEventListener("visibilitychange", update);
 })();
+
+
+// Hero space scene: twinkling stars, shooting stars and drifting asteroids.
+// Canvas 2D only; paused off-screen or when the tab is hidden; static scene for reduced motion.
+(function () {
+  const cv = document.getElementById("space-canvas");
+  if (!cv || !cv.getContext) return;
+  const vis = cv.closest(".hero-visual");
+  const ctx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const light = () => document.documentElement.dataset.theme === "light";
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  let W = 0, H = 0, dpr = 1, t = 0, last = 0, raf = 0, onscreen = true;
+  let stars = [], rocks = [], shots = [], nextShot = rnd(1.5, 4);
+
+  function mkRock(init) {
+    const r = rnd(3, 7.5), k = 7 + ((Math.random() * 4) | 0), pts = [];
+    for (let i = 0; i < k; i++) { const a = i / k * 6.283; const m = r * rnd(0.7, 1.15); pts.push([Math.cos(a) * m, Math.sin(a) * m]); }
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    return { x: init ? rnd(0, W) : (dir > 0 ? -20 : W + 20), y: rnd(H * 0.1, H * 0.9), vx: dir * rnd(4, 9), vy: rnd(-1.5, 1.5), a: rnd(0, 6.28), va: rnd(-0.4, 0.4), r, pts };
+  }
+  function seed() {
+    const n = Math.round(Math.min(150, (W * H) / 2400));
+    stars = Array.from({ length: n }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(0.4, 1.35), p: rnd(0, 6.28), s: rnd(0.6, 2.2) }));
+    rocks = Array.from({ length: W < 520 ? 2 : 3 }, () => mkRock(true));
+    shots = [];
+  }
+  function size() {
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seed();
+  }
+  function draw(dt) {
+    const L = light();
+    ctx.clearRect(0, 0, W, H);
+    // deep-space wash so the scene reads as space in both themes
+    const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) / 2);
+    if (L) { g.addColorStop(0, "rgba(13,20,42,.92)"); g.addColorStop(0.55, "rgba(17,26,56,.75)"); g.addColorStop(1, "rgba(17,26,56,0)"); }
+    else { g.addColorStop(0, "rgba(40,30,90,.35)"); g.addColorStop(0.6, "rgba(10,40,60,.18)"); g.addColorStop(1, "rgba(7,11,20,0)"); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const s of stars) {
+      const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
+      ctx.globalAlpha = a; ctx.fillStyle = s.r > 1.1 ? "#dbe7ff" : "#ffffff";
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < rocks.length; i++) {
+      const k = rocks[i];
+      k.x += k.vx * dt; k.y += k.vy * dt; k.a += k.va * dt;
+      if (k.x < -30 || k.x > W + 30) { rocks[i] = mkRock(false); continue; }
+      ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(k.a);
+      ctx.beginPath(); k.pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+      const rg = ctx.createLinearGradient(-k.r, -k.r, k.r, k.r); rg.addColorStop(0, "#a8a29e"); rg.addColorStop(1, "#44403c");
+      ctx.fillStyle = rg; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 0.6; ctx.stroke(); ctx.restore();
+    }
+    if (dt > 0) {
+      nextShot -= dt;
+      if (nextShot <= 0) { nextShot = rnd(3, 7); const ang = rnd(2.4, 2.9); shots.push({ x: rnd(W * 0.35, W), y: rnd(0, H * 0.45), vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520 * -1 * -1, life: 0, max: rnd(0.6, 0.9) }); }
+      for (let i = shots.length - 1; i >= 0; i--) {
+        const s = shots[i]; s.life += dt; s.x += s.vx * dt; s.y += s.vy * dt;
+        if (s.life > s.max) { shots.splice(i, 1); continue; }
+        const fade = 1 - s.life / s.max, len = 0.13, tx = s.x - s.vx * len, ty = s.y - s.vy * len;
+        const lg = ctx.createLinearGradient(s.x, s.y, tx, ty); lg.addColorStop(0, "rgba(255,255,255," + fade + ")"); lg.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.strokeStyle = lg; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(tx, ty); ctx.stroke();
+      }
+    }
+  }
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000); last = ts; t += dt;
+    draw(dt); raf = requestAnimationFrame(frame);
+  }
+  function update() {
+    const run = !reduce && onscreen && !document.hidden;
+    if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    else if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+  size(); draw(0);
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (!raf) draw(0); }, 150); });
+  window.addEventListener("themechange", () => { if (!raf) draw(0); });
+  if (reduce) return;
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { onscreen = es[0].isIntersecting; update(); }).observe(vis);
+  document.addEventListener("visibilitychange", update);
+  update();
+})();
