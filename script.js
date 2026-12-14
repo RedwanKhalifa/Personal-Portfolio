@@ -261,3 +261,14 @@ window.RK.getVisitor = function () {
     sections.forEach(s => so.observe(s));
   }
 })();
+
+
+// Hero orbits: pause the CSS ring animations when the hero is off-screen or the tab is hidden.
+(function () {
+  const vis = document.querySelector(".hero-visual");
+  if (!vis) return;
+  let onscreen = true;
+  const update = () => vis.classList.toggle("paused", !onscreen || document.hidden);
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { onscreen = es[0].isIntersecting; update(); }).observe(vis);
+  document.addEventListener("visibilitychange", update);
+})();
