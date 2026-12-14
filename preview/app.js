@@ -30,3 +30,34 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   sync();
 })();
+
+// Voice intro: animated waveform. Uses a real recording if assets/voice-intro.mp3 exists; otherwise shows a demo animation.
+(function () {
+  const card = document.getElementById("voice");
+  const wave = document.getElementById("waveform");
+  const btn = document.getElementById("voice-play");
+  const status = document.getElementById("voice-status");
+  const audio = document.getElementById("voice-audio");
+  if (!card || !wave) return;
+  const bars = 44;
+  for (let i = 0; i < bars; i++) {
+    const b = document.createElement("span");
+    const h = 20 + Math.abs(Math.sin(i * 0.7) * 60) + (i % 5) * 4;
+    b.style.height = Math.min(100, h) + "%";
+    b.style.animationDelay = (i * 0.05) + "s";
+    wave.appendChild(b);
+  }
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) wave.classList.add("demo");
+  fetch("assets/voice-intro.mp3", { method: "HEAD" }).then(r => {
+    if (!r.ok) return;
+    btn.disabled = false;
+    status.textContent = "Tap play to listen";
+    wave.classList.remove("demo");
+    btn.addEventListener("click", () => {
+      if (audio.paused) { audio.play(); card.classList.add("playing"); status.textContent = "Playing"; }
+      else { audio.pause(); card.classList.remove("playing"); status.textContent = "Paused"; }
+    });
+    audio.addEventListener("ended", () => { card.classList.remove("playing"); status.textContent = "Replay"; });
+  }).catch(() => {});
+})();
