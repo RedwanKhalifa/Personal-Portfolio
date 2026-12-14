@@ -111,7 +111,7 @@ window.RK.getVisitor = function () {
     try { await loadScript("https://cdn.jsdelivr.net/npm/globe.gl"); } catch (e) { wrap.classList.add("no-webgl"); return; }
     const T = window.RK.TORONTO;
     const dark = () => document.documentElement.dataset.theme !== "light";
-    const tex = () => dark() ? "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg" : "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg";
+    const tex = () => dark() ? "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg" : "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg";
     globe = Globe()(el)
       .globeImageUrl(tex())
       .backgroundColor("rgba(0,0,0,0)")
