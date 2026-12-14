@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Illustration: top-down maze with a small robot following a highlighted solved path">
+  <defs>
+    <linearGradient id="mzbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1424"/><stop offset="1" stop-color="#16223b"/></linearGradient>
+    <linearGradient id="mzpath" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4fd1c5"/><stop offset="1" stop-color="#7c9cff"/></linearGradient>
+    <filter id="mzglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="400" height="400" fill="url(#mzbg)"/>
+  <path d="M40 40v40M40 40h40M80 80v40M40 80v40M40 120v40M40 200h40M40 160v40M80 200v40M40 200v40M40 280h40M40 240v40M40 280v40M80 320v40M40 320v40M80 40h40M120 80v40M80 120h40M80 160h40M120 160v40M120 200v40M120 240v40M80 280h40M120 280v40M80 360h40M120 80h40M120 40h40M160 120v40M120 160h40M160 200v40M160 240v40M160 280v40M160 320v40M120 360h40M200 40v40M160 80h40M160 40h40M160 120h40M200 160v40M160 200h40M200 240v40M200 280v40M160 360h40M200 40h40M240 80v40M200 120h40M200 160h40M240 200v40M200 240h40M200 320h40M200 360h40M240 80h40M240 40h40M280 120v40M240 160h40M240 200h40M280 240v40M240 280h40M240 320h40M280 320v40M240 360h40M280 80h40M280 40h40M320 80v40M280 160h40M320 160v40M320 200v40M320 240v40M280 280h40M320 280v40M280 360h40M360 40v40M360 80v40M360 120v40M360 160v40M360 200v40M360 240v40M360 280v40M360 320v40M320 360h40" fill="none" stroke="#8fa3cc" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M60 400 L60 340 L60 300 L100 300 L100 340 L140 340 L140 300 L140 260 L140 220 L140 180 L180 180 L180 140 L220 140 L260 140 L260 100 L300 100 L300 140 L340 140 L340 100 L340 60 L340 0" fill="none" stroke="url(#mzpath)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".25" filter="url(#mzglow)"/>
+  <path d="M60 400 L60 340 L60 300 L100 300 L100 340 L140 340 L140 300 L140 260 L140 220 L140 180 L180 180 L180 140 L220 140 L260 140 L260 100 L300 100 L300 140 L340 140 L340 100 L340 60 L340 0" fill="none" stroke="url(#mzpath)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#mzglow)"/>
+  <circle cx="60" cy="384" r="7" fill="#4fd1c5"/>
+  <g transform="translate(340 20)"><path d="M0 14V-12" stroke="#f6c453" stroke-width="3" stroke-linecap="round"/><path d="M0 -12 L14 -6 L0 0Z" fill="#f6c453"/></g>
+  <g transform="translate(140 180) rotate(90)">
+    <rect x="-18" y="-12" width="6" height="24" rx="3" fill="#0b1220" stroke="#4fd1c5" stroke-width="1.8"/>
+    <rect x="12" y="-12" width="6" height="24" rx="3" fill="#0b1220" stroke="#4fd1c5" stroke-width="1.8"/>
+    <rect x="-12" y="-15" width="24" height="30" rx="7" fill="#e8eefc"/>
+    <rect x="-8" y="-10" width="16" height="10" rx="3" fill="#16223b"/>
+    <circle cx="-4" cy="-5" r="2" fill="#4fd1c5"/>
+    <circle cx="4" cy="-5" r="2" fill="#4fd1c5"/>
+    <path d="M0 -15 V-21" stroke="#f6c453" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="0" cy="-23" r="2.5" fill="#f6c453"/>
+    <rect x="-6" y="4" width="12" height="6" rx="2" fill="#7c9cff"/>
+  </g>
+</svg>
