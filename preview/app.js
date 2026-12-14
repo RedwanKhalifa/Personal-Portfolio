@@ -160,3 +160,35 @@ window.RK.getVisitor = function () {
     io.observe(wrap);
   } else init();
 })();
+
+// Weather pill: visitor's approximate city + current weather (Open-Meteo, keyless). Toronto fallback.
+(function () {
+  const pill = document.getElementById("weather-pill");
+  if (!pill) return;
+  const icon = (code, day) => {
+    if (code === 0) return day ? "\u2600\uFE0F" : "\uD83C\uDF19";
+    if (code <= 2) return day ? "\u26C5" : "\u2601\uFE0F";
+    if (code === 3) return "\u2601\uFE0F";
+    if (code === 45 || code === 48) return "\uD83C\uDF2B\uFE0F";
+    if (code >= 51 && code <= 57) return "\uD83C\uDF26\uFE0F";
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return "\uD83C\uDF27\uFE0F";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "\u2744\uFE0F";
+    if (code >= 95) return "\u26C8\uFE0F";
+    return "\uD83C\uDF24\uFE0F";
+  };
+  const label = code => code === 0 ? "Clear" : code <= 3 ? "Cloudy" : (code === 45 || code === 48) ? "Fog" : (code >= 71 && code <= 77) ? "Snow" : code >= 95 ? "Thunderstorm" : code >= 51 ? "Rain" : "";
+  window.RK.getVisitor().then(async v => {
+    try {
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=" + v.lat + "&longitude=" + v.lng + "&current=temperature_2m,weather_code,is_day&timezone=auto";
+      const d = await (await fetch(url)).json();
+      const cur = d.current;
+      document.getElementById("wp-icon").textContent = icon(cur.weather_code, cur.is_day === 1);
+      document.getElementById("wp-temp").textContent = Math.round(cur.temperature_2m) + "\u00B0C";
+      document.getElementById("wp-city").textContent = v.city;
+      pill.title = (v.fallback ? "Toronto (default)" : v.city) + ": " + label(cur.weather_code) + ", " + Math.round(cur.temperature_2m) + "\u00B0C. Approximate location from your network.";
+      window.dispatchEvent(new CustomEvent("weather", { detail: { code: cur.weather_code, temp: cur.temperature_2m } }));
+    } catch (e) {
+      pill.hidden = true;
+    }
+  });
+})();
