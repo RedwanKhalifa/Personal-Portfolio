@@ -72,3 +72,91 @@ document.addEventListener("DOMContentLoaded", () => {
   left.addEventListener("click", () => slider.scrollBy({ left: -step(), behavior: "smooth" }));
   right.addEventListener("click", () => slider.scrollBy({ left: step(), behavior: "smooth" }));
 })();
+
+// Shared visitor location (keyless IP geolocation, Toronto fallback). Used by the globe and weather pill.
+window.RK = window.RK || {};
+window.RK.TORONTO = { city: "Toronto", region: "Ontario", country: "Canada", lat: 43.6532, lng: -79.3832 };
+window.RK.getVisitor = function () {
+  if (window.RK._visitor) return window.RK._visitor;
+  window.RK._visitor = fetch("https://ipwho.is/")
+    .then(r => r.json())
+    .then(d => {
+      if (!d || d.success === false || !d.city) throw new Error("geo failed");
+      return { city: d.city, region: d.region, country: d.country, lat: +d.latitude, lng: +d.longitude, fallback: false };
+    })
+    .catch(() => fetch("https://get.geojs.io/v1/ip/geo.json").then(r => r.json()).then(d => {
+      if (!d || !d.city) throw new Error("geo failed");
+      return { city: d.city, region: d.region, country: d.country, lat: +d.latitude, lng: +d.longitude, fallback: false };
+    }))
+    .catch(() => ({ ...window.RK.TORONTO, fallback: true }));
+  return window.RK._visitor;
+};
+
+// Interactive spinning globe (globe.gl), lazy-loaded when the section nears the viewport
+(function () {
+  const wrap = document.querySelector(".globe-wrap");
+  const el = document.getElementById("globe");
+  if (!wrap || !el) return;
+  const tt = document.getElementById("toronto-time");
+  const tick = () => { if (tt) tt.textContent = new Date().toLocaleTimeString("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" }) + " ET"; };
+  tick(); setInterval(tick, 30000);
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let globe = null;
+  const loadScript = src => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const hasWebGL = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl") || c.getContext("experimental-webgl")); } catch (e) { return false; } };
+
+  async function init() {
+    if (!hasWebGL()) { wrap.classList.add("no-webgl"); return; }
+    try { await loadScript("https://cdn.jsdelivr.net/npm/globe.gl"); } catch (e) { wrap.classList.add("no-webgl"); return; }
+    const T = window.RK.TORONTO;
+    const dark = () => document.documentElement.dataset.theme !== "light";
+    const tex = () => dark() ? "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg" : "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg";
+    globe = Globe()(el)
+      .globeImageUrl(tex())
+      .backgroundColor("rgba(0,0,0,0)")
+      .showAtmosphere(true)
+      .atmosphereColor("#4fd1c5")
+      .atmosphereAltitude(0.18)
+      .width(el.clientWidth).height(el.clientHeight)
+      .pointsData([{ ...T, name: "Toronto", home: true }])
+      .pointLat("lat").pointLng("lng")
+      .pointColor(() => "#f6c453")
+      .pointAltitude(0.06).pointRadius(0.55)
+      .labelsData([{ ...T, name: "Toronto" }])
+      .labelLat("lat").labelLng("lng").labelText("name")
+      .labelColor(() => "#f6c453").labelSize(1.6).labelDotRadius(0.4).labelAltitude(0.07)
+      .ringsData([{ ...T }])
+      .ringColor(() => t => "rgba(79,209,197," + (1 - t) + ")")
+      .ringMaxRadius(5).ringPropagationSpeed(2).ringRepeatPeriod(reduce ? 0 : 1200);
+    const controls = globe.controls();
+    controls.autoRotate = !reduce;
+    controls.autoRotateSpeed = 0.6;
+    controls.enableZoom = true;
+    globe.pointOfView({ lat: T.lat, lng: T.lng, altitude: 2.1 }, 0);
+
+    window.RK.getVisitor().then(v => {
+      const vc = document.getElementById("visitor-city");
+      const vd = document.getElementById("visitor-detail");
+      if (vc) vc.textContent = v.fallback ? "Toronto (default)" : [v.city, v.country].filter(Boolean).join(", ");
+      if (vd && v.fallback) vd.textContent = "Couldn't estimate your location";
+      const near = Math.abs(v.lat - T.lat) < 0.3 && Math.abs(v.lng - T.lng) < 0.3;
+      if (!near) {
+        globe.arcsData([{ startLat: v.lat, startLng: v.lng, endLat: T.lat, endLng: T.lng }])
+          .arcColor(() => ["#7c9cff", "#4fd1c5"]).arcAltitudeAutoScale(0.4).arcStroke(0.6)
+          .arcDashLength(0.5).arcDashGap(0.2).arcDashAnimateTime(reduce ? 0 : 2500);
+        globe.pointsData([{ ...T, name: "Toronto" }, { lat: v.lat, lng: v.lng, name: v.city }]);
+        globe.pointColor(d => d.name === "Toronto" ? "#f6c453" : "#7c9cff");
+      }
+    });
+
+    window.addEventListener("themechange", () => globe.globeImageUrl(tex()));
+    new ResizeObserver(() => globe.width(el.clientWidth).height(el.clientHeight)).observe(el);
+    const reset = document.getElementById("globe-reset");
+    if (reset) reset.addEventListener("click", () => globe.pointOfView({ lat: T.lat, lng: T.lng, altitude: 2.1 }, 900));
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); init(); } }, { rootMargin: "300px" });
+    io.observe(wrap);
+  } else init();
+})();
