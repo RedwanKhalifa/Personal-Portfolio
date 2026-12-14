@@ -176,6 +176,9 @@ button.btn, button.icon-btn { color: var(--text); font-family: inherit; font-siz
 @media (max-width: 1000px) { .case-grid { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .case-card { grid-template-columns: 1fr; } .case-media { height: 170px; } }
 
+/* Project card illustration */
+.case-media-art img { object-fit: cover; }
+
 
 /* ===== Location map (original map, kept until the globe replaces it) ===== */
 .map-container { border-radius: 22px; overflow: hidden; border: 1px solid var(--border); }
