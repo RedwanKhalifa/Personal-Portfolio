@@ -199,3 +199,46 @@ window.RK.getVisitor = function () {
   });
 })();
 
+
+// Seasonal snowfall: subtle, toggleable, paused when tab hidden, disabled for reduced motion.
+(function () {
+  const canvas = document.getElementById("snow-canvas");
+  const btn = document.getElementById("snow-btn");
+  if (!canvas || !btn) return;
+  const ctx = canvas.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let flakes = [], raf = null, on = false, w = 0, h = 0;
+  const resize = () => { const dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const make = () => { const n = Math.round(Math.min(90, Math.max(35, w / 18))); flakes = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.6, s: .4 + Math.random() * 1.1, d: Math.random() * Math.PI * 2, o: .35 + Math.random() * .5 })); };
+  const color = () => getComputedStyle(document.documentElement).getPropertyValue("--snow").trim() || "#fff";
+  const draw = () => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = color();
+    for (const f of flakes) {
+      f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
+      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      if (f.x > w + 5) f.x = -5; if (f.x < -5) f.x = w + 5;
+      ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(draw);
+  };
+  const start = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(draw); };
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; };
+  const set = (v, save) => {
+    on = v && !reduce;
+    canvas.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", String(on));
+    if (on) { resize(); if (!flakes.length) make(); start(); } else { stop(); ctx.clearRect(0, 0, w, h); }
+    if (save) { try { localStorage.setItem("rk-snow", on ? "1" : "0"); } catch (e) {} }
+  };
+  btn.addEventListener("click", () => set(!on, true));
+  addEventListener("resize", () => { if (on) { resize(); make(); } });
+  document.addEventListener("visibilitychange", () => { if (!on) return; document.hidden ? stop() : start(); });
+  if (reduce) { btn.disabled = true; btn.title = "Snowfall disabled: reduced motion is on"; return; }
+  let saved = null; try { saved = localStorage.getItem("rk-snow"); } catch (e) {}
+  const month = new Date().getMonth(); // 0=Jan
+  const winter = month === 11 || month <= 2;
+  set(saved === null ? winter : saved === "1", false);
+})();
+
