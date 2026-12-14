@@ -131,6 +131,24 @@ button.btn, button.icon-btn { color: var(--text); font-family: inherit; font-siz
 .fact-list { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .fact-list li { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; }
 
+/* ===== Voice intro ===== */
+.voice-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); }
+.voice-top { display: flex; align-items: center; gap: 12px; }
+.voice-top strong { display: block; }
+.voice-sub { font-size: 13px; color: var(--muted); }
+.voice-play { width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #04101a; cursor: pointer; flex: none; }
+.voice-play:disabled { opacity: .55; cursor: not-allowed; }
+.voice-time { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); }
+.waveform { display: flex; align-items: center; gap: 3px; height: 48px; margin-top: 14px; }
+.waveform span { flex: 1; border-radius: 3px; background: linear-gradient(180deg, var(--accent), var(--accent-2)); opacity: .55; min-height: 4px; }
+.voice-card.playing .waveform span { animation: wave 1s ease-in-out infinite; opacity: 1; }
+.waveform.demo span { animation: wave 1.6s ease-in-out infinite; }
+@keyframes wave { 50% { transform: scaleY(.45); } }
+.voice-script { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.voice-script summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+
+@media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; } .photo-ph-inner { max-width: 360px; margin-inline: auto; } }
+
 
 /* ===== Location map (original map, kept until the globe replaces it) ===== */
 .map-container { border-radius: 22px; overflow: hidden; border: 1px solid var(--border); }
