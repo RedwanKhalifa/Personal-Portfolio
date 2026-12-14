@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
   <script>
     (function(){try{var t=localStorage.getItem('rk-theme');if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.dataset.theme=t;}catch(e){}})();
   </script>
@@ -26,6 +27,7 @@
           <li><a href="#about">About</a></li>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#skills">Skills</a></li>
+          <li><a href="#design3d">3D Design</a></li>
           <li><a href="#location">Location</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -222,6 +224,36 @@
           <div class="cert"><span class="cert-icon">&#127942;</span><div><strong>Certified SOLIDWORKS Associate (CSWA)</strong><span>3D CAD design certification</span></div></div>
           <div class="cert"><span class="cert-icon">&#9889;</span><div><strong>IEEE Member</strong><span>Professional affiliation</span></div></div>
           <div class="cert"><span class="cert-icon">&#128220;</span><div><strong>P.Eng pathway</strong><span>Working toward professional licensure</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="design3d">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker">3D Modeling &amp; Design</p>
+          <h2>SolidWorks designs, coming to this gallery</h2>
+          <p class="sub">Drag to rotate, scroll or pinch to zoom. Models will be exported from SolidWorks as .glb files. The model below is a public sample (Google's astronaut) used only to show how the viewer works.</p>
+        </div>
+        <div class="design-grid">
+          <div class="viewer-card reveal">
+            <model-viewer src="assets/Astronaut.glb" alt="Sample 3D model: astronaut (placeholder)" camera-controls auto-rotate shadow-intensity="1" exposure="1" loading="lazy" reveal="auto" touch-action="pan-y" ar>
+              <div class="viewer-badge">Sample model &middot; placeholder</div>
+            </model-viewer>
+          </div>
+          <div class="design-side">
+            <div class="design-slot reveal"><div class="slot-icon">&#128230;</div><strong>SolidWorks part</strong><span>Coming soon</span></div>
+            <div class="design-slot reveal"><div class="slot-icon">&#129513;</div><strong>Assembly</strong><span>Coming soon</span></div>
+            <div class="design-slot reveal"><div class="slot-icon">&#128208;</div><strong>Drawing / render</strong><span>Coming soon</span></div>
+            <div class="design-note reveal">
+              <strong>Planned workflow</strong>
+              <ol>
+                <li>Model in SolidWorks (CSWA certified).</li>
+                <li>File &rarr; Save As &rarr; Extended Reality Binary (.glb).</li>
+                <li>Drop the file in the site and it appears here, rotatable on desktop and mobile.</li>
+              </ol>
+            </div>
+          </div>
         </div>
       </div>
     </section>
