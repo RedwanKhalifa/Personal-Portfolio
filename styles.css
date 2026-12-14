@@ -209,6 +209,17 @@ model-viewer { width: 100%; height: 100%; min-height: 440px; --poster-color: tra
 .design-note strong { color: var(--text); }
 @media (max-width: 900px) { .design-grid { grid-template-columns: 1fr; } }
 
+/* ===== Resume ===== */
+.resume-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; }
+.resume-copy h2 { font-size: clamp(26px, 3.4vw, 38px); margin: 0 0 10px; line-height: 1.15; }
+.resume-copy .sub { color: var(--muted); margin: 0 0 16px; }
+.resume-points { padding-left: 18px; color: var(--muted); margin: 0 0 22px; }
+.resume-points strong { color: var(--text); }
+.resume-sheet { position: relative; display: block; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); background: #fff; transition: transform .3s; }
+.resume-sheet:hover { transform: translateY(-6px) rotate(-.4deg); }
+.resume-hint { position: absolute; right: 12px; bottom: 12px; background: rgba(4,16,26,.8); color: #fff; font-size: 12px; padding: 5px 10px; border-radius: 999px; }
+@media (max-width: 900px) { .resume-grid { grid-template-columns: 1fr; } }
+
 /* ===== Skill chip logos ===== */
 .chips .chip-with-logo { gap: 7px; padding: 5px 12px 5px 8px; }
 .chip-logo { width: 18px; height: 18px; flex: none; object-fit: contain; display: inline-block; }
