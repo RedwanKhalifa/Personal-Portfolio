@@ -64,3 +64,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }).catch(() => {});
 })();
 
+
+// More projects slider (improved version of the original arrow slider)
+(function () {
+  const slider = document.querySelector(".projects-slider");
+  const left = document.querySelector(".left-btn");
+  const right = document.querySelector(".right-btn");
+  if (!slider || !left || !right) return;
+  const step = () => (slider.querySelector(".mini-card").offsetWidth + 16) * 2;
+  left.addEventListener("click", () => slider.scrollBy({ left: -step(), behavior: "smooth" }));
+  right.addEventListener("click", () => slider.scrollBy({ left: step(), behavior: "smooth" }));
+})();
+
