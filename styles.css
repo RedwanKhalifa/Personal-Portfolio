@@ -185,6 +185,13 @@ button.btn, button.icon-btn { color: var(--text); font-family: inherit; font-siz
 .chips .chip:hover { transform: translateY(-2px); border-color: var(--accent); }
 .chip-new { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 
+/* ===== Skill chip logos ===== */
+.chips .chip-with-logo { gap: 7px; padding: 5px 12px 5px 8px; }
+.chip-logo { width: 18px; height: 18px; flex: none; object-fit: contain; display: inline-block; }
+img.chip-logo { border-radius: 4px; }
+.chip-logo-mono { background-color: var(--text); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; opacity: .85; }
+.chip-logo-generic { color: var(--accent); }
+
 /* Project card illustration */
 .case-media-art img { object-fit: cover; }
 
