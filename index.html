@@ -1,394 +1,71 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Landing page</title>
-    <!--favicon-->
-    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
-    <!--CSS file-->
-    <link rel="stylesheet" href="styles.css">
-    <!--JS file-->
-    <script src="script.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redwan Khalifa | Quality Engineer</title>
+  <meta name="description" content="Portfolio of Redwan Khalifa, Computer Engineering graduate and Quality Engineer in Toronto. Hardware and quality engineering, projects, skills and resume.">
+  <link rel="icon" href="images/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div>
-        <!--Header-->
-        <div>
-            <header>
-                    <h1>Hello! I'm Redwan Khalifa</h1>
-                <nav>
-                    <ul>
-                        <li><a href="#index.html">Home</a></li>
-                        <li><a href="#about">About</a></li>
-                        <li><a href="#projects">Projects</a></li>
-                        <li><a href="#skills">Skills</a></li>
-                        <li><a href="#contact">Contact</a></li>
-                    </ul>
-                </nav>
-            </header>
-        </div>
-        <!--Resume and introduction-->
-        <div class="intro-section-1">
-            <div class="s1text">
-                <h1>Let's Connect!</h1>
-                <p>I’m a Computer Engineering student passionate about</p>
-                <p>
-                    <span class="red-text">technology</span>, 
-                    <span class="yellow-text">innovation</span>, 
-                    and creating <span class="blue-text">impactful</span> solutions.
-                </p>
-                <br>
-                <p>Click on my resume to see my projects, skills, and experience.</p>
-                
-                <video class="animated-arrow" autoplay loop muted playsinline>
-                    <source src="videos/Arrow.webm" type="video/webm">
-                    Your browser does not support the video tag.
-                </video>
-                
-            </div>
-            <div>
-                <div class="resume-container">
-                    <a href="files/Redwan_Khalifa_Resume.pdf" target="_blank">
-                        <img src="images/Redwan_Khalifa_Resume.jpg" alt="Redwan Khalifa Resume" class="resume-image">
-                    </a>
-                </div>
-                            
-            </div>
-        </div>
-        <!--About-->
-        <div class="title" id="about">
-            <h1>About</h1>
-        </div>
-        <!-- About Me Section -->
-        <div class="about-section-2">
-            <!-- Left: Text -->
-            <div class="about-text">
-                <p>
-                    As a Computer Engineering student specializing in Software Engineering at Toronto Metropolitan University, 
-                    I have developed a strong foundation in both theoretical and practical aspects of modern software systems. 
-                    Alongside my academic journey where I’ve pursued minors in Computer Science, Mathematics, and Biology. I’ve 
-                    consistently worked part-time, including a recent role as a Full-Stack Web Developer through Riipen. In that 
-                    position, I built a responsive website for a trucking company using HTML, CSS, and jQuery, implemented backend 
-                    email integration, optimized mobile metadata, and improved maintainability through external styling. This 
-                    experience sharpened my technical skills and reinforced my commitment to responsibility, adaptability, and 
-                    problem-solving.
-                </p>
-                <p>
-                    My coursework in areas such as operating systems, microprocessors, software architecture, and compilers, along 
-                    with hands-on projects like a microservices-based event planner and a Java-based bookstore management system, 
-                    reflect my ability to bridge theory with real-world application. These experiences have shaped me into someone 
-                    who thrives under pressure, embraces interdisciplinary thinking, and takes initiative. I’m eager to bring that 
-                    same energy, readiness, and proactive mindset to any team I join in the tech industry.
-                </p>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-            </div>
-
-            <!-- Right: Profile Picture, Audio Wave & Player -->
-            <div class="about-media">
-                <img src="images/Profile.jpg" alt="Redwan Khalifa" class="profile-picture">
-
-                <video class="audio-wave" autoplay loop muted playsinline>
-                    <source src="videos/audiowave.webm" type="video/webm">
-                    Your browser does not support the video tag.
-                </video>
-
-                <audio controls>
-                    <source src="audio/audio.mp3" type="audio/mpeg">
-                    Your browser does not support the audio element.
-                </audio>
-            </div>
-        </div>
-        <!--Projects-->
-        <div class="title" id="projects">
-            <h1>Projects</h1>
-        </div>
-        <div class="projects-section3">
-            <div class="projects-container">
-                <div class="projects-slider">
-                    <div class="project-card" style="background-image: url('images/project1.jpg');">
-                        <div class="project-info">
-                            <h2>Event Planner Web Application</h2>
-                            <p>An event planner website that helps users create events, send and receive RSVPs, organize to-do lists, and track donations or revenue.</p>
-                            <a href="https://github.com/RedwanKhalifa/COE692-Event_Planner_Web_Application" target="_blank" class="github-btn">View on GitHub</a>
-                        </div>
-                    </div>
-                    <div class="project-card" style="background-image: url('images/project2.jpg');">
-                        <div class="project-info">
-                            <h2>Book Store Application</h2>
-                            <p>The project is a GUI-based Bookstore App built with JavaFX in NetBeans, utilizing the state design pattern and file-based data storage to manage books, customers, purchases, and reward points, with UML diagrams for design documentation.</p>
-                            <a href="https://github.com/RedwanKhalifa/COE528-Book_Store_Application" target="_blank" class="github-btn">View on GitHub</a>
-                        </div>
-                    </div>
-                    <div class="project-card" style="background-image: url('images/project3.jpg');">
-                        <div class="project-info">
-                            <h2>FCFS (First Come First Server) Algorithm Calculator</h2>
-                            <p>The program simulates the FCFS CPU scheduling algorithm, processing user-inputted data to compute and display each process's turnaround time, waiting time, and their averages in the console.</p>
-                            <a href="https://github.com/RedwanKhalifa/CPS109-FCFS_Algorithm_Calculator" target="_blank" class="github-btn">View on GitHub</a>
-                        </div>
-                    </div>
-                    <div class="project-card" style="background-image: url('images/project4.jpg');">
-                        <div class="project-info">
-                            <h2>Digital Signal Processing: Filter Design and Audio Equalizer</h2>
-                            <p>A DSP project collection built in Python and Jupyter Notebooks featuring DTFT/FIR filter design, FFT/DFT-based signal analysis, and an audio equalizer for bass, mid, and treble band processing on WAV audio data.</p>
-                            <a href="https://github.com/RedwanKhalifa/Digital_Signal_Processing_Filter_Design_and_Audio_Equalizer" target="_blank" class="github-btn">View on GitHub</a>
-                        </div>
-                    </div>
-                    <div class="project-card" style="background-image: url('images/project5.jpg');">
-                        <div class="project-info">
-                            <h2>Cache Controller Design for FPGA Memory Hierarchy</h2>
-                            <p>A hardware design project for a CPU-Cache-Memory hierarchy using VHDL, Xilinx ISE, and Spartan-3E FPGA tooling. Includes architecture diagrams, system requirements, and staged implementation planning for RTL, simulation, and FPGA bring-up.</p>
-                            <a href="https://github.com/RedwanKhalifa/Cache_Controller_Design_for_FPGA_Memory_Hierarchy" target="_blank" class="github-btn">View on GitHub</a>
-                        </div>
-                    </div>
-                    <div class="project-card" style="background-image: url('images/project6.jpg');">
-                        <div class="project-info">
-                            <h2>AI Workflow Automation System</h2>
-                            <p>A Python automation pipeline that uses GPT-4 to extract structured fields from unorganized text, validate outputs against a JSON schema, and export validated single or batch processing results to both JSON and CSV.</p>
-                            <a href="https://github.com/RedwanKhalifa/ai-workflow-automation" target="_blank" class="github-btn">View on GitHub</a>
-                        </div>
-                    </div>
-                    <div class="project-card" style="background-image: url('images/project7.jpg');">
-                        <div class="project-info">
-                            <h2>Capstone MS06: Smart Campus Navigation App</h2>
-                            <p>A collaborative capstone project focused on smart campus navigation with a full-stack structure (frontend and backend) and cross-platform implementation signals from the codebase, including TypeScript, Swift, and JavaScript components.</p>
-                            <a href="https://github.com/RedwanKhalifa/Capstone-MS06" target="_blank" class="github-btn">View on GitHub</a>
-                        </div>
-                    </div>
-                    <div class="project-card" style="background-image: url('images/project8.jpg');">
-                        <div class="project-info">
-                            <h2>Digital Logic Circuit Simulator</h2>
-                            <p>A Java-based simulator that models all 7 core logic gates, supports configurable gate inputs, and evaluates circuit outputs through Boolean algebra using an object-oriented design with Gate, LogicGates, and Circuit classes.</p>
-                            <a href="https://github.com/RedwanKhalifa/CPS209-Digital_Logic_Circuit_Simulator" target="_blank" class="github-btn">View on GitHub</a>
-                        </div>
-                    </div>
-                    <div class="project-card" style="background-image: url('images/project9.jpg');">
-                        <div class="project-info">
-                            <h2>Autonomous Maze-Navigating Robot</h2>
-                            <p>A COE538 microprocessor systems project that programs an eebot robot in HCS12 Assembly to autonomously navigate mazes using sensor-driven state logic, junction decision-making, and custom routines for ADC, motor control, timers, and LCD status display.</p>
-                            <a href="https://github.com/RedwanKhalifa/Autonomous_Maze_Navigating_Robot" target="_blank" class="github-btn">View on GitHub</a>
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <button class="scroll-btn left-btn">&#8592;</button>
-                    <button class="scroll-btn right-btn">&#8594;</button>
-                </div>
-            </div>
-        </div>
-        <!--Skills-->
-        <div class="title" id="skills">
-            <h1>Skills</h1>
-        </div>
-        <div class="skills-section4">
-            <div class="skills-container">
-                <h2 class="skills-title">Programming Languages</h2>
-                <div class="skills-list">
-                    <div class="skill">
-                        <img src="images/programming/c.png" alt="C">
-                        <p>C</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/programming/c++.png" alt="C++">
-                        <p>C++</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/programming/css.png" alt="CSS">
-                        <p>CSS</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/programming/java.png" alt="Java">
-                        <p>Java</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/programming/sql.png" alt="SQL">
-                        <p>SQL</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/programming/python.png" alt="Python">
-                        <p>Python</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/programming/html.png" alt="HTML">
-                        <p>HTML</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/programming/javascript.png" alt="JavaScript">
-                        <p>JavaScript</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/programming/matlab.png" alt="MATLAB">
-                        <p>MATLAB</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/programming/bash.png" alt="Bash">
-                        <p>Bash</p>
-                    </div>
-                </div>
-            </div>
-            <div class="skills-container">
-                <h2 class="skills-title">Software & Tools</h2>
-                <div class="skills-list">
-                    <div class="skill">
-                        <img src="images/software/window.png" alt="Windows">
-                        <p>Windows</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/linux.png" alt="Linux">
-                        <p>Linux</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/macos.png" alt="MacOS">
-                        <p>MacOS</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/android.png" alt="Android">
-                        <p>Android</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/ios.png" alt="iOS">
-                        <p>iOS</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/git.png" alt="Git">
-                        <p>Git</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/github.png" alt="GitHub">
-                        <p>GitHub</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/vscode.png" alt="VS Code">
-                        <p>VS Code</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/netbeans.png" alt="NetBeans">
-                        <p>NetBeans</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/intellij.png" alt="IntelliJ">
-                        <p>IntelliJ</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/arduinoide.png" alt="Arduino IDE">
-                        <p>Arduino IDE</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/postgresql.png" alt="PostgreSQL">
-                        <p>PostgreSQL</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/GoogleCloud.png" alt="GoogleCloud">
-                        <p>Google Cloud</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/Kubernetes.png" alt="Kubernetes">
-                        <p>Kubernetes</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/docker.png" alt="Docker">
-                        <p>Docker</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/AWS.png" alt="AWS">
-                        <p>Amazon Web Services</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/virtualbox.png" alt="VirtualBox">
-                        <p>VirtualBox</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/software/mysql.png" alt="MySQL">
-                        <p>MySQL</p>
-                    </div>
-                </div>
-            </div>
-            <div class="skills-container">
-                <h3 class="skills-title">Engineering & Embedded Systems</h3>
-                <div class="skills-list">
-                    <div class="skill">
-                        <img src="images/engineering/arduino.png" alt="Arduino">
-                        <p>Arduino</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/engineering/raspberrypi.png" alt="Raspberry Pi">
-                        <p>Raspberry Pi</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/engineering/hcs12.png" alt="HCS12">
-                        <p>HCS12</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/engineering/autocad.png" alt="AutoCAD">
-                        <p>AutoCAD</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/engineering/quartus.png" alt="Quartus">
-                        <p>Quartus</p>
-                    </div>
-                </div>
-            </div>
-            <div class="skills-container">
-                <h2 class="skills-title">Concepts & Methodologies</h2>
-                <div class="skills-list">
-                    <div class="skill">
-                        <img src="images/concepts/oop.png" alt="Object-Oriented Programming">
-                        <p>Object-Oriented Programming</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/concepts/dsa.png" alt="Data Structures & Algorithms">
-                        <p>Data Structures & Algorithms</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/concepts/sdlc.png" alt="Software Development Life Cycle">
-                        <p>Software Development Life Cycle</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/concepts/dbdm.png" alt="Database Design & Management">
-                        <p>Database Design & Management</p>
-                    </div>
-                    <div class="skill">
-                        <img src="images/concepts/ci.png" alt="Compilers & Interpreters">
-                        <p>Compilers & Interpreters</p>
-                    </div>
-                </div>
-            </div>            
-        </div>               
-        <div class="section-5">
-        <!--Location-->
-            <div class="map-container">
-                <iframe 
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d115570.35188279855!2d-79.54243846249999!3d43.71815575!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x882b34d9df385aff%3A0x7554ebc36f0d2f2b!2sToronto%2C%20ON!5e0!3m2!1sen!2sca!4v1711747462184" 
-                    width="100%" 
-                    height="600" 
-                    style="border:0;" 
-                    allowfullscreen="" 
-                    loading="lazy">
-                </iframe>
-            </div>        
-        </div>
-        <div class="end-section-6" id="contact">
-        <!--Copy right & Contact-->
-        <p class="copyright">&copy; Redwan Khalifa 2026</p>
-
-        <div class="social-icons">
-            <a href="https://github.com/RedwanKhalifa" target="_blank">
-                <img src="images/Github.jpg" alt="GitHub">
-            </a>
-            <a href="mailto:redwan.khalifa1@gmail.com">
-                <img src="images/Gmail.png" alt="Gmail">
-            </a>
-            <a href="https://www.linkedin.com/in/redwan-khalifa" target="_blank">
-                <img src="images/Linkedin.png" alt="LinkedIn">
-            </a>
-            <a href="https://x.com/KhalifaRedwan" target="_blank">
-                <img src="images/X(white).png" alt="Twitter/X">
-            </a>
-            </a>
-            <a href="https://www.youtube.com/@Redwan.Khalifa1" target="_blank">
-                <img src="images/Youtube.webp" alt="Youtube">
-            </a>
-        </div>
+<header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Redwan Khalifa, back to top"><span class="brand-mark">RK</span><span class="brand-name">Redwan Khalifa</span></a>
+      <nav class="nav" id="nav" aria-label="Primary">
+        <ul>
+          <li><a href="#top">Home</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="header-tools">
+        <button class="icon-btn" id="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Open menu">&#9776;</button>
+      </div>
     </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span> Toronto, Ontario &middot; BEng Computer Engineering, TMU, April 2026</p>
+          <h1>Hi, I'm Redwan.<br><span class="grad">Quality Engineer</span> who tests, debugs and validates hardware-software systems.</h1>
+          <p class="lead">Hands-on QA across functional, regression and compatibility testing. 30+ test cases and validation workflows, integration defects tracked across 6+ hardware modules, and embedded firmware testing support.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="files/Redwan_Khalifa_Resume.pdf" download>Download resume (PDF)</a>
+            <a class="btn btn-ghost" href="#projects">View projects</a>
+            <a class="btn btn-ghost" href="#contact">Contact me</a>
+          </div>
+          <ul class="hero-stats" aria-label="Highlights from resume">
+            <li><strong>20+</strong><span>systems tested and validated weekly</span></li>
+            <li><strong>30+</strong><span>test cases and validation workflows</span></li>
+            <li><strong>6+</strong><span>hardware modules troubleshot</span></li>
+          </ul>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orbit-card">
+            <div class="orbit-ring"></div>
+            <div class="orbit-core">RK</div>
+            <span class="chip chip-float c1">Oscilloscopes</span>
+            <span class="chip chip-float c2">KiCad / Altium</span>
+            <span class="chip chip-float c3">SolidWorks &middot; CSWA</span>
+            <span class="chip chip-float c4">Python &middot; C/C++</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="container footer-inner">
+      <p>&copy; Redwan Khalifa 2026</p>
+    </div>
+  </footer>
+  <script src="script.js" defer></script>
 </body>
 </html>
