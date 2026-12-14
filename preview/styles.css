@@ -286,3 +286,9 @@ button.btn, button.icon-btn { color: var(--text); font-family: inherit; font-siz
 img.chip-logo { border-radius: 4px; }
 .chip-logo-mono { background-color: var(--text); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; opacity: .85; }
 .chip-logo-generic { color: var(--accent); }
+
+/* Show full project illustrations (no cropping) */
+.case-media-art { display: grid; place-items: center; background: #0d1424; }
+.case-media-art img { width: 100%; height: 100%; object-fit: contain; }
+.case-card:hover .case-media-art img { transform: none; }
+@media (max-width: 600px) { .case-media:has(.case-media-art img), .case-media-art { height: auto; aspect-ratio: 16 / 10; } }
