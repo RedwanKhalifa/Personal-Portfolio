@@ -268,3 +268,8 @@ model-viewer { width: 100%; height: 100%; min-height: 440px; --poster-color: tra
 .reveal-ready .reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
 .reveal-ready .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal-ready .reveal { opacity: 1; transform: none; } }
+
+/* Globe sizing fix: prevent canvas from stretching its grid column */
+.globe-wrap { min-width: 0; width: 100%; }
+#globe { position: absolute; inset: 0; width: auto; height: auto; }
+.globe-grid > * { min-width: 0; }
