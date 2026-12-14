@@ -242,3 +242,22 @@ window.RK.getVisitor = function () {
   set(saved === null ? winter : saved === "1", false);
 })();
 
+
+// Scroll reveals + active nav highlighting
+(function () {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("reveal-ready");
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0, rootMargin: "0px 0px -60px 0px" });
+    items.forEach((el, i) => { el.style.transitionDelay = (i % 4) * 60 + "ms"; io.observe(el); });
+  }
+  const links = [...document.querySelectorAll(".nav a")];
+  const sections = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  if ("IntersectionObserver" in window && sections.length) {
+    const so = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) { links.forEach(l => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id)); } });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    sections.forEach(s => so.observe(s));
+  }
+})();
