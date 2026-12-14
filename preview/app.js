@@ -241,7 +241,7 @@ window.RK.getVisitor = function () {
   const items = document.querySelectorAll(".reveal");
   if (!reduce && "IntersectionObserver" in window) {
     document.documentElement.classList.add("reveal-ready");
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0, rootMargin: "0px 0px -60px 0px" });
     items.forEach((el, i) => { el.style.transitionDelay = (i % 4) * 60 + "ms"; io.observe(el); });
   }
   const links = [...document.querySelectorAll(".nav a")];
