@@ -285,12 +285,38 @@
 
     <section class="section" id="location">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <p class="kicker">Location</p>
-          <h2>Based in Toronto</h2>
+          <h2>Based in Toronto, connected from anywhere</h2>
+          <p class="sub">An interactive globe replaces the static Toronto map. Drag to spin it, scroll or pinch to zoom. The arc links your approximate city to Toronto.</p>
         </div>
-        <div class="map-container">
-          <iframe title="Map of Toronto, Ontario" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d115570.35188279855!2d-79.54243846249999!3d43.71815575!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x882b34d9df385aff%3A0x7554ebc36f0d2f2b!2sToronto%2C%20ON!5e0!3m2!1sen!2sca!4v1711747462184" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="globe-grid">
+          <div class="globe-wrap reveal">
+            <div id="globe" role="img" aria-label="Interactive 3D globe highlighting Toronto"></div>
+            <div class="globe-fallback" id="globe-fallback">
+              <iframe title="Map of Toronto, Ontario" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d115570.35188279855!2d-79.54243846249999!3d43.71815575!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x882b34d9df385aff%3A0x7554ebc36f0d2f2b!2sToronto%2C%20ON!5e0!3m2!1sen!2sca!4v1711747462184" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+            <div class="globe-hint" aria-hidden="true">Drag to rotate &middot; scroll to zoom</div>
+          </div>
+          <div class="globe-info reveal">
+            <div class="loc-card">
+              <span class="loc-pin">&#128205;</span>
+              <div><strong>Toronto, Ontario, Canada</strong><span>Home base</span></div>
+            </div>
+            <div class="loc-card" id="visitor-card">
+              <span class="loc-pin">&#127757;</span>
+              <div><strong id="visitor-city">Locating you&hellip;</strong><span id="visitor-detail">Approximate location from your network</span></div>
+            </div>
+            <div class="loc-card">
+              <span class="loc-pin">&#128336;</span>
+              <div><strong id="toronto-time">--:--</strong><span>Current time in Toronto</span></div>
+            </div>
+            <div class="globe-actions">
+              <button class="btn btn-ghost" id="globe-reset" type="button">Reset view to Toronto</button>
+              <a class="btn btn-ghost" href="https://www.google.com/maps/place/Toronto,+ON" target="_blank" rel="noopener">Open in Google Maps</a>
+            </div>
+            <p class="privacy-note">Location is estimated from your IP address by a third-party service and is only used in your browser to draw the arc. Nothing is stored.</p>
+          </div>
         </div>
       </div>
     </section>
