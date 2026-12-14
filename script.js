@@ -274,7 +274,7 @@ window.RK.getVisitor = function () {
 })();
 
 
-// Hero space scene: twinkling stars, shooting stars and drifting asteroids.
+// Hero space scene: twinkling stars, shooting stars and drifting asteroids, plus a distant black hole and tumbling PCB debris.
 // Canvas 2D only; paused off-screen or when the tab is hidden; static scene for reduced motion.
 (function () {
   const cv = document.getElementById("space-canvas");
@@ -287,6 +287,78 @@ window.RK.getVisitor = function () {
   let W = 0, H = 0, dpr = 1, t = 0, last = 0, raf = 0, onscreen = true;
   let stars = [], rocks = [], shots = [], nextShot = rnd(1.5, 4);
 
+  // PCB debris: tiny circuit-board fragments drawn from inline SVG, tumbling slowly; some fall into the black hole.
+  const pcbSvgs = [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 28"><path d="M2 3h30l6 6v16H2z" fill="#0f6e4f" stroke="#0a4d38"/><path d="M6 8h10v6h8M6 20h14l4-4h8M30 10v6" stroke="#d4a72c" stroke-width="1.2" fill="none"/><rect x="18" y="5" width="9" height="8" rx="1" fill="#111827"/><g fill="#d4a72c"><circle cx="6" cy="8" r="1.6"/><circle cx="6" cy="20" r="1.6"/><circle cx="30" cy="16" r="1.6"/><rect x="33" y="20" width="3" height="3"/></g></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M3 3h26v18l-8 8H3z" fill="#0f766e" stroke="#0b5a54"/><path d="M8 7v9h10M8 25h8l5-5V9M24 7h2" stroke="#e5c15a" stroke-width="1.1" fill="none"/><rect x="11" y="11" width="9" height="9" rx="1" fill="#0b1220"/><g stroke="#cbd5e1" stroke-width=".8"><path d="M13 10v-1.5M16 10v-1.5M19 10v-1.5M13 21v1.5M16 21v1.5M19 21v1.5"/></g><g fill="#e5c15a"><circle cx="8" cy="7" r="1.5"/><circle cx="8" cy="25" r="1.5"/><circle cx="24" cy="7" r="1.5"/></g></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 20"><path d="M2 2h32v10l-6 6H2z" fill="#14532d" stroke="#0c3a20"/><path d="M5 6h12l3 3h10M5 14h18" stroke="#d4a72c" stroke-width="1.1" fill="none"/><rect x="22" y="4" width="6" height="4" fill="#111827"/><rect x="8" y="9" width="4" height="3" fill="#a16207"/><g fill="#d4a72c"><circle cx="5" cy="6" r="1.4"/><circle cx="5" cy="14" r="1.4"/><circle cx="30" cy="9" r="1.4"/></g></svg>'
+  ].map(s => { const im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); return im; });
+  let bits = [], bh = null, bhImg = null;
+  function mkBit(init) {
+    const pull = Math.random() < 0.45;
+    const b = { img: pcbSvgs[(Math.random() * pcbSvgs.length) | 0], s: rnd(16, 28), a: rnd(0, 6.28), va: rnd(-0.6, 0.6), f: rnd(0, 6.28), vf: rnd(0.4, 1.1), pull, o: 1 };
+    if (pull) {
+      const ang = rnd(0, 6.28), d = rnd(0.35, 0.6) * Math.max(W, H);
+      b.x = bh.x + Math.cos(ang) * d; b.y = bh.y + Math.sin(ang) * d;
+      const sp = rnd(7, 12); b.vx = -Math.sin(ang) * sp; b.vy = Math.cos(ang) * sp;
+    } else {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      b.x = init ? rnd(0, W) : (dir > 0 ? -30 : W + 30); b.y = rnd(H * 0.2, H * 0.95);
+      b.vx = dir * rnd(5, 11); b.vy = rnd(-2, 2);
+    }
+    return b;
+  }
+  function renderBH() {
+    const R = bh.r, S = Math.ceil(R * 9), c = document.createElement("canvas");
+    c.width = c.height = Math.ceil(S * dpr); const g = c.getContext("2d"); g.scale(dpr, dpr); const m = S / 2;
+    let gr = g.createRadialGradient(m, m, R * 0.8, m, m, S / 2);
+    gr.addColorStop(0, "rgba(251,191,36,.35)"); gr.addColorStop(0.35, "rgba(168,85,247,.16)"); gr.addColorStop(1, "rgba(168,85,247,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    g.save(); g.translate(m, m); g.rotate(-0.35); g.scale(1, 0.32);
+    gr = g.createRadialGradient(0, 0, R * 1.05, 0, 0, R * 3.6);
+    gr.addColorStop(0, "rgba(255,237,180,.95)"); gr.addColorStop(0.25, "rgba(251,146,60,.75)"); gr.addColorStop(0.6, "rgba(190,24,93,.3)"); gr.addColorStop(1, "rgba(190,24,93,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 3.6, 0, 6.283); g.arc(0, 0, R * 1.05, 0, 6.283, true); g.fill(); g.restore();
+    g.beginPath(); g.arc(m, m, R * 1.12, 0, 6.283); g.strokeStyle = "rgba(255,226,160,.85)"; g.lineWidth = 1.2; g.stroke();
+    g.beginPath(); g.arc(m, m, R, 0, 6.283); g.fillStyle = "#000"; g.fill();
+    bhImg = { c, S };
+  }
+  function seedExtras() {
+    const narrow = window.innerWidth < 700;
+    bh = { x: W * (narrow ? 0.17 : 0.77), y: H * (narrow ? 0.2 : 0.25), r: Math.max(7, Math.min(W, H) * 0.028) };
+    renderBH();
+    bits = Array.from({ length: W < 520 ? 5 : 8 }, () => mkBit(true));
+  }
+  function drawBH() {
+    if (!bhImg) return;
+    ctx.globalAlpha = 0.85; ctx.drawImage(bhImg.c, bh.x - bhImg.S / 2, bh.y - bhImg.S / 2, bhImg.S, bhImg.S); ctx.globalAlpha = 1;
+    // a hot spot travelling round the disk
+    const ang = t * 0.9, ex = Math.cos(ang) * bh.r * 2.1, ey = Math.sin(ang) * bh.r * 2.1 * 0.32, cr = Math.cos(-0.35), sr = Math.sin(-0.35);
+    const hx = bh.x + ex * cr - ey * sr, hy = bh.y + ex * sr + ey * cr;
+    const gr = ctx.createRadialGradient(hx, hy, 0, hx, hy, bh.r * 0.9);
+    gr.addColorStop(0, "rgba(255,240,200,.55)"); gr.addColorStop(1, "rgba(255,240,200,0)");
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(hx, hy, bh.r * 0.9, 0, 6.283); ctx.fill();
+  }
+  function drawBits(dt) {
+    for (let i = 0; i < bits.length; i++) {
+      const b = bits[i];
+      let scale = 1;
+      if (b.pull) {
+        const dx = bh.x - b.x, dy = bh.y - b.y, d = Math.hypot(dx, dy) || 1, acc = 70000 / (d * d + 400);
+        b.vx += dx / d * acc * dt; b.vy += dy / d * acc * dt; b.vx *= 1 - 0.06 * dt; b.vy *= 1 - 0.06 * dt;
+        b.va *= 1 + 0.4 * dt; if (Math.abs(b.va) > 6) b.va = Math.sign(b.va) * 6;
+        scale = Math.min(1, d / (bh.r * 5)); b.o = Math.min(1, (d - bh.r) / (bh.r * 3));
+        if (d < bh.r * 1.1) { bits[i] = mkBit(false); continue; }
+      }
+      b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt; b.f += b.vf * dt;
+      if (b.x < -60 || b.x > W + 60 || b.y < -60 || b.y > H + 60) { bits[i] = mkBit(false); continue; }
+      if (!b.img.complete || b.o <= 0) continue;
+      const w = b.s * scale, h = w * (b.img.naturalHeight / b.img.naturalWidth || 0.7);
+      ctx.save(); ctx.globalAlpha = Math.max(0, b.o) * 0.9; ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.scale(0.35 + 0.65 * Math.abs(Math.cos(b.f)), 1);
+      ctx.drawImage(b.img, -w / 2, -h / 2, w, h); ctx.restore();
+    }
+  }
+  pcbSvgs.forEach(im => im.addEventListener("load", () => { if (!raf) draw(0); }));
+
   function mkRock(init) {
     const r = rnd(3, 7.5), k = 7 + ((Math.random() * 4) | 0), pts = [];
     for (let i = 0; i < k; i++) { const a = i / k * 6.283; const m = r * rnd(0.7, 1.15); pts.push([Math.cos(a) * m, Math.sin(a) * m]); }
@@ -298,6 +370,7 @@ window.RK.getVisitor = function () {
     stars = Array.from({ length: n }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(0.4, 1.35), p: rnd(0, 6.28), s: rnd(0.6, 2.2) }));
     rocks = Array.from({ length: W < 520 ? 2 : 3 }, () => mkRock(true));
     shots = [];
+    seedExtras();
   }
   function size() {
     const r = cv.getBoundingClientRect();
@@ -321,6 +394,7 @@ window.RK.getVisitor = function () {
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1;
+    drawBH();
     for (let i = 0; i < rocks.length; i++) {
       const k = rocks[i];
       k.x += k.vx * dt; k.y += k.vy * dt; k.a += k.va * dt;
@@ -330,6 +404,7 @@ window.RK.getVisitor = function () {
       const rg = ctx.createLinearGradient(-k.r, -k.r, k.r, k.r); rg.addColorStop(0, "#a8a29e"); rg.addColorStop(1, "#44403c");
       ctx.fillStyle = rg; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 0.6; ctx.stroke(); ctx.restore();
     }
+    drawBits(dt);
     if (dt > 0) {
       nextShot -= dt;
       if (nextShot <= 0) { nextShot = rnd(3, 7); const ang = rnd(2.4, 2.9); shots.push({ x: rnd(W * 0.35, W), y: rnd(0, H * 0.45), vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520 * -1 * -1, life: 0, max: rnd(0.6, 0.9) }); }
