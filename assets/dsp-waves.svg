@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Illustration: audio waveforms above equalizer bars and a filter frequency-response curve">
+  <defs>
+    <linearGradient id="dspbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1424"/><stop offset="1" stop-color="#16223b"/></linearGradient>
+    <linearGradient id="dspwave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4fd1c5"/><stop offset="1" stop-color="#7c9cff"/></linearGradient>
+    <linearGradient id="eqbar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7c9cff" stop-opacity=".35"/><stop offset="1" stop-color="#4fd1c5"/></linearGradient>
+    <filter id="dspglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="dspgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity=".045"/></pattern>
+  </defs>
+  <rect width="400" height="400" fill="url(#dspbg)"/>
+  <rect width="400" height="400" fill="url(#dspgrid)"/>
+
+  <!-- waveform panel -->
+  <rect x="18" y="22" width="364" height="190" rx="16" fill="#0b1220" fill-opacity=".45" stroke="#ffffff" stroke-opacity=".08"/>
+  <line x1="24" y1="150" x2="376" y2="150" stroke="#8fa3cc" stroke-opacity=".25" stroke-dasharray="3 6"/>
+  <path d="M24 150 L24 152.8 L28 154.3 L32 155.4 L36 155.8 L40 155.6 L44 154.5 L48 152.7 L52 150.3 L56 147.7 L60 145.2 L64 143.1 L68 141.8 L72 141.4 L76 142.3 L80 144.1 L84 146.9 L88 150.3 L92 153.8 L96 157.0 L100 159.5 L104 160.8 L108 160.8 L112 159.4 L116 156.7 L120 153.0 L124 148.8 L128 144.6 L132 141.0 L136 138.4 L140 137.3 L144 137.7 L148 139.8 L152 143.2 L156 147.5 L160 152.3 L164 156.8 L168 160.6 L172 163.0 L176 163.8 L180 162.8 L184 160.2 L188 156.3 L192 151.6 L196 146.6 L200 142.1 L204 138.6 L208 136.5 L212 136.1 L216 137.5 L220 140.5 L224 144.6 L228 149.4 L232 154.2 L236 158.4 L240 161.5 L244 163.1 L248 163.0 L252 161.3 L256 158.2 L260 154.1 L264 149.6 L268 145.3 L272 141.8 L276 139.3 L280 138.3 L284 138.8 L288 140.6 L292 143.6 L296 147.2 L300 151.1 L304 154.6 L308 157.3 L312 159.0 L316 159.5 L320 158.8 L324 157.0 L328 154.5 L332 151.5 L336 148.6 L340 146.1 L344 144.2 L348 143.2 L352 143.2 L356 144.0 L360 145.4 L364 147.3 L368 149.4 L372 151.3 L376 152.8" fill="none" stroke="#7c9cff" stroke-opacity=".55" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M24 150 L24 150.0 L28 143.6 L32 139.4 L36 139.0 L40 141.0 L44 142.8 L48 142.5 L52 141.0 L56 141.2 L60 146.2 L64 155.4 L68 165.2 L72 170.8 L76 169.7 L80 163.8 L84 157.5 L88 154.6 L92 154.5 L96 153.5 L100 147.7 L104 136.9 L108 125.9 L112 120.9 L116 124.9 L120 135.8 L124 147.4 L128 154.1 L132 155.5 L136 155.8 L140 160.0 L144 169.1 L148 178.6 L152 181.6 L156 174.2 L160 159.0 L164 143.3 L168 134.0 L172 132.7 L176 134.9 L180 134.7 L184 129.8 L188 123.8 L192 123.4 L196 132.9 L200 150.0 L204 167.1 L208 176.6 L212 176.2 L216 170.2 L220 165.3 L224 165.1 L228 167.3 L232 166.0 L236 156.7 L240 141.0 L244 125.8 L248 118.4 L252 121.4 L256 130.9 L260 140.0 L264 144.2 L268 144.5 L272 145.9 L276 152.6 L280 164.2 L284 175.1 L288 179.1 L292 174.1 L296 163.1 L300 152.3 L304 146.5 L308 145.5 L312 145.4 L316 142.5 L320 136.2 L324 130.3 L328 129.2 L332 134.8 L336 144.6 L340 153.8 L344 158.8 L348 159.0 L352 157.5 L356 157.2 L360 159.0 L364 161.0 L368 160.6 L372 156.4 L376 150.0" fill="none" stroke="url(#dspwave)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" filter="url(#dspglow)"/>
+
+  <!-- EQ bars -->
+  <line x1="28" y1="352" x2="372" y2="352" stroke="#8fa3cc" stroke-opacity=".35" stroke-width="2"/>
+  <rect x="36" y="324" width="11" height="28" rx="4" fill="url(#eqbar)" opacity="0.66"/><rect x="55" y="306" width="11" height="46" rx="4" fill="url(#eqbar)" opacity="0.72"/><rect x="74" y="282" width="11" height="70" rx="4" fill="url(#eqbar)" opacity="0.81"/><rect x="93" y="256" width="11" height="96" rx="4" fill="url(#eqbar)" opacity="0.91"/><rect x="112" y="232" width="11" height="120" rx="4" fill="url(#eqbar)" opacity="1.00"/><rect x="131" y="248" width="11" height="104" rx="4" fill="url(#eqbar)" opacity="0.94"/><rect x="150" y="270" width="11" height="82" rx="4" fill="url(#eqbar)" opacity="0.86"/><rect x="169" y="288" width="11" height="64" rx="4" fill="url(#eqbar)" opacity="0.79"/><rect x="188" y="300" width="11" height="52" rx="4" fill="url(#eqbar)" opacity="0.75"/><rect x="207" y="292" width="11" height="60" rx="4" fill="url(#eqbar)" opacity="0.78"/><rect x="226" y="274" width="11" height="78" rx="4" fill="url(#eqbar)" opacity="0.84"/><rect x="245" y="254" width="11" height="98" rx="4" fill="url(#eqbar)" opacity="0.92"/><rect x="264" y="240" width="11" height="112" rx="4" fill="url(#eqbar)" opacity="0.97"/><rect x="283" y="256" width="11" height="96" rx="4" fill="url(#eqbar)" opacity="0.91"/><rect x="302" y="278" width="11" height="74" rx="4" fill="url(#eqbar)" opacity="0.83"/><rect x="321" y="298" width="11" height="54" rx="4" fill="url(#eqbar)" opacity="0.75"/><rect x="340" y="312" width="11" height="40" rx="4" fill="url(#eqbar)" opacity="0.70"/><rect x="359" y="322" width="11" height="30" rx="4" fill="url(#eqbar)" opacity="0.66"/>
+
+  <!-- frequency response curve (EQ shape) -->
+  <path d="M30 318 C 80 318, 96 262, 140 258 S 210 300, 250 292 S 320 240, 370 236" fill="none" stroke="#f6c453" stroke-width="3.5" stroke-linecap="round" filter="url(#dspglow)"/>
+  <g fill="#f6c453">
+    <circle cx="140" cy="258" r="5"/><circle cx="250" cy="292" r="5"/><circle cx="340" cy="242" r="5"/>
+  </g>
+  <g fill="#f6c453" fill-opacity=".25">
+    <circle cx="140" cy="258" r="10"/><circle cx="250" cy="292" r="10"/><circle cx="340" cy="242" r="10"/>
+  </g>
+</svg>
