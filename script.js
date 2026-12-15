@@ -434,3 +434,14 @@ window.RK.getVisitor = function () {
   document.addEventListener("visibilitychange", update);
   update();
 })();
+
+
+// Back to top: always scroll to the very top (the #top header is sticky, so the plain anchor stopped short).
+(function () {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll('a[href="#top"]').forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  }));
+})();

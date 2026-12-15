@@ -34,10 +34,10 @@
     (function(){try{var t=localStorage.getItem('rk-theme');if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.dataset.theme=t;}catch(e){}})();
   </script>
 </head>
-<body>
+<body id="top">
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" id="top">
+  <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Redwan Khalifa, back to top"><span class="brand-mark"><img src="images/headshot.webp" alt="Redwan Khalifa" width="36" height="36" decoding="async"></span><span class="brand-name">Redwan Khalifa</span></a>
       <nav class="nav" id="nav" aria-label="Primary">
