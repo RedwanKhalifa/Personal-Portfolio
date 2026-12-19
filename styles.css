@@ -185,7 +185,8 @@ h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.08; letter-spacing: -0.02
 .more-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .more-head h3 { margin: 0; font-size: 20px; }
 .slider-btns { display: flex; gap: 8px; }
-.projects-slider { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
+.projects-slider { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: none; -ms-overflow-style: none; }
+.projects-slider::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .mini-card { flex: 0 0 260px; height: 160px; border-radius: 16px; scroll-snap-align: start; position: relative; overflow: hidden; text-decoration: none; border: 1px solid var(--border); background: var(--surface-2) var(--img) center/cover no-repeat; transition: transform .25s; }
 .mini-card:hover { transform: translateY(-3px); }
 .mini-card span { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 12px; font-weight: 600; font-size: 14px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.8)); }
@@ -238,7 +239,7 @@ model-viewer { width: 100%; height: 100%; min-height: 440px; --poster-color: tra
 
 /* ===== Globe / Location ===== */
 .globe-grid { display: grid; grid-template-columns: 1.3fr .9fr; gap: 28px; align-items: center; }
-.globe-wrap { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid var(--border); background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent-2) 18%, var(--surface)), var(--surface)); min-height: 480px; display: grid; place-items: center; }
+.globe-wrap { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); background: #000 radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.85), transparent), radial-gradient(1px 1px at 28% 72%, rgba(255,255,255,.7), transparent), radial-gradient(1.5px 1.5px at 63% 24%, rgba(255,255,255,.9), transparent), radial-gradient(1px 1px at 81% 61%, rgba(255,255,255,.65), transparent), radial-gradient(1px 1px at 46% 88%, rgba(255,255,255,.75), transparent), radial-gradient(1.5px 1.5px at 8% 54%, rgba(255,255,255,.8), transparent), radial-gradient(1px 1px at 92% 14%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 71% 83%, rgba(255,255,255,.6), transparent); min-height: 480px; display: grid; place-items: center; }
 #globe { width: 100%; height: 520px; cursor: grab; }
 #globe:active { cursor: grabbing; }
 #globe canvas { display: block; margin: 0 auto; }
@@ -246,7 +247,7 @@ model-viewer { width: 100%; height: 100%; min-height: 440px; --poster-color: tra
 .globe-fallback iframe { width: 100%; height: 100%; border: 0; }
 .globe-wrap.no-webgl .globe-fallback { display: block; }
 .globe-wrap.no-webgl #globe, .globe-wrap.no-webgl .globe-hint { display: none; }
-.globe-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; color: var(--muted); background: color-mix(in srgb, var(--bg) 70%, transparent); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); pointer-events: none; }
+.globe-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; color: #d5def3; background: rgba(0,0,0,.62); padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); pointer-events: none; }
 .globe-info { display: grid; gap: 12px; }
 .loc-card { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; }
 .loc-card strong { display: block; }
