@@ -117,9 +117,10 @@ window.RK.getVisitor = function () {
     const T = window.RK.TORONTO;
     const dark = () => document.documentElement.dataset.theme !== "light";
     const tex = () => dark() ? "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg" : "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg";
+    const HOME_VIEW = { lat: T.lat, lng: T.lng, altitude: 2.35 };
     globe = Globe()(el)
       .globeImageUrl(tex())
-      .backgroundColor("rgba(0,0,0,0)")
+      .backgroundColor("#000000")
       .showAtmosphere(true)
       .atmosphereColor("#4fd1c5")
       .atmosphereAltitude(0.18)
@@ -138,7 +139,13 @@ window.RK.getVisitor = function () {
     controls.autoRotate = !reduce;
     controls.autoRotateSpeed = 0.6;
     controls.enableZoom = true;
-    globe.pointOfView({ lat: T.lat, lng: T.lng, altitude: 2.1 }, 0);
+    globe.pointOfView(HOME_VIEW, 0);
+    const mountSky = (attempt) => {
+      try {
+        if (addSolarSystem(globe, reduce) === false && attempt < 30) requestAnimationFrame(() => mountSky(attempt + 1));
+      } catch (e) { /* Globe stays interactive if the solar-system layer cannot be built. */ }
+    };
+    mountSky(0);
 
     window.RK.getVisitor().then(v => {
       const vc = document.getElementById("visitor-city");
@@ -158,7 +165,118 @@ window.RK.getVisitor = function () {
     window.addEventListener("themechange", () => globe.globeImageUrl(tex()));
     new ResizeObserver(() => globe.width(el.clientWidth).height(el.clientHeight)).observe(el);
     const reset = document.getElementById("globe-reset");
-    if (reset) reset.addEventListener("click", () => globe.pointOfView({ lat: T.lat, lng: T.lng, altitude: 2.1 }, 900));
+    if (reset) reset.addEventListener("click", () => globe.pointOfView({ lat: T.lat, lng: T.lng, altitude: 2.35 }, 900));
+  }
+
+  function harvestThree(globe) {
+    const found = {};
+    globe.scene().traverse(o => {
+      if (o.isMesh) {
+        found.Mesh = found.Mesh || o.constructor;
+        if (o.geometry && o.geometry.type === "SphereGeometry") found.SphereGeometry = found.SphereGeometry || o.geometry.constructor;
+        if (o.geometry && o.geometry.type === "CircleGeometry") found.CircleGeometry = found.CircleGeometry || o.geometry.constructor;
+        const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+        mats.forEach(m => {
+          if (m.type === "MeshLambertMaterial") found.MeshLambertMaterial = found.MeshLambertMaterial || m.constructor;
+          if (m.type === "MeshBasicMaterial") found.MeshBasicMaterial = found.MeshBasicMaterial || m.constructor;
+          if (m.type === "MeshPhongMaterial") found.MeshPhongMaterial = found.MeshPhongMaterial || m.constructor;
+        });
+      }
+      if (o.isGroup && !found.Group) {
+        try {
+          const probe = new o.constructor();
+          if (probe && probe.isGroup && typeof probe.add === "function" && probe.children && probe.children.length === 0) found.Group = o.constructor;
+        } catch (e) {}
+      }
+    });
+    return found;
+  }
+
+  function addSolarSystem(globe, reduce) {
+    const T3 = harvestThree(globe);
+    if (!T3.Mesh || !T3.SphereGeometry || !T3.Group || !T3.MeshBasicMaterial) return false;
+    const scene = globe.scene();
+    if (scene.getObjectByName("solar-system")) return true;
+    const camera = globe.camera();
+    const controls = globe.controls();
+    camera.far = 20000;
+    camera.fov = 52;
+    camera.updateProjectionMatrix();
+    controls.minDistance = 160;
+    controls.maxDistance = 2800;
+
+    const root = new T3.Group();
+    root.name = "solar-system";
+    scene.add(root);
+
+    const starMat = new T3.MeshBasicMaterial({ color: 0xffffff });
+    for (let i = 0; i < 220; i++) {
+      const star = new T3.Mesh(new T3.SphereGeometry(1.1 + Math.random() * 1.6, 6, 6), starMat);
+      const r = 1600 + Math.random() * 2800;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      star.position.set(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));
+      root.add(star);
+    }
+
+    const bodies = [
+      { name: "Moon", radius: 14, orbit: 158, speed: 0.42, tilt: 0.22, phase: 0.9, color: 0xd5d8e0 },
+      { name: "Mercury", radius: 8, orbit: 230, speed: 0.2, tilt: 0.12, phase: 2.2, color: 0xc2b6aa },
+      { name: "Venus", radius: 13, orbit: 285, speed: 0.15, tilt: 0.08, phase: 3.6, color: 0xf0cc7a },
+      { name: "Mars", radius: 11, orbit: 345, speed: 0.12, tilt: 0.11, phase: 5.0, color: 0xd4542a },
+      { name: "Jupiter", radius: 34, orbit: 470, speed: 0.07, tilt: 0.05, phase: 1.4, color: 0xe0b07a },
+      { name: "Saturn", radius: 28, orbit: 590, speed: 0.05, tilt: 0.09, phase: 4.3, color: 0xedd9a4, rings: true },
+      { name: "Uranus", radius: 17, orbit: 710, speed: 0.035, tilt: 0.14, phase: 0.35, color: 0x8ee7e4 },
+      { name: "Neptune", radius: 16, orbit: 820, speed: 0.028, tilt: 0.1, phase: 3.1, color: 0x4d7dff },
+      { name: "Sun", radius: 62, orbit: 1100, speed: 0.012, tilt: 0.04, phase: 2.0, color: 0xffd15a, sun: true }
+    ];
+
+    const movers = [];
+    bodies.forEach(b => {
+      const group = new T3.Group();
+      const material = new T3.MeshBasicMaterial({ color: b.color });
+      const mesh = new T3.Mesh(new T3.SphereGeometry(b.radius, 28, 20), material);
+      group.add(mesh);
+      if (b.rings && T3.CircleGeometry) {
+        const ring = new T3.Mesh(
+          new T3.CircleGeometry(b.radius * 2.05, 48),
+          new T3.MeshBasicMaterial({ color: 0xd9c48a, side: 2, transparent: true, opacity: 0.72 })
+        );
+        ring.rotation.x = Math.PI / 2.35;
+        group.add(ring);
+      }
+      if (b.sun) {
+        const glow = new T3.Mesh(
+          new T3.SphereGeometry(b.radius * 1.28, 20, 16),
+          new T3.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.22 })
+        );
+        group.add(glow);
+      }
+      root.add(group);
+      movers.push({ group, mesh, orbit: b.orbit, speed: b.speed, tilt: b.tilt, phase: b.phase, spin: b.sun ? 0.04 : 0.22 });
+    });
+
+    const place = (m, t) => {
+      const a = m.phase + t * m.speed;
+      m.group.position.set(Math.cos(a) * m.orbit, Math.sin(a) * m.orbit * Math.sin(m.tilt), Math.sin(a) * m.orbit * Math.cos(m.tilt));
+      m.mesh.rotation.y = t * m.spin;
+    };
+    movers.forEach(m => place(m, 0));
+
+    if (reduce) return true;
+    let last = performance.now();
+    let elapsed = 0;
+    const tick = now => {
+      if (!document.hidden) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        elapsed += dt;
+        movers.forEach(m => place(m, elapsed));
+      }
+      last = now;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    return true;
   }
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); init(); } }, { rootMargin: "300px" });
