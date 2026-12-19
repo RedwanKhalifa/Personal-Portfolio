@@ -142,7 +142,7 @@ window.RK.getVisitor = function () {
     globe.pointOfView(HOME_VIEW, 0);
     const mountSky = (attempt) => {
       try {
-        if (addSolarSystem(globe, reduce) === false && attempt < 30) requestAnimationFrame(() => mountSky(attempt + 1));
+        if (addSolarSystem(globe, reduce) === false && attempt < 80) setTimeout(() => mountSky(attempt + 1), 50);
       } catch (e) { /* Globe stays interactive if the solar-system layer cannot be built. */ }
     };
     mountSky(0);
@@ -180,6 +180,7 @@ window.RK.getVisitor = function () {
           if (m.type === "MeshLambertMaterial") found.MeshLambertMaterial = found.MeshLambertMaterial || m.constructor;
           if (m.type === "MeshBasicMaterial") found.MeshBasicMaterial = found.MeshBasicMaterial || m.constructor;
           if (m.type === "MeshPhongMaterial") found.MeshPhongMaterial = found.MeshPhongMaterial || m.constructor;
+          if (m.map && m.map.isTexture) found.Texture = found.Texture || m.map.constructor;
         });
       }
       if (o.isGroup && !found.Group) {
@@ -194,7 +195,7 @@ window.RK.getVisitor = function () {
 
   function addSolarSystem(globe, reduce) {
     const T3 = harvestThree(globe);
-    if (!T3.Mesh || !T3.SphereGeometry || !T3.Group || !T3.MeshBasicMaterial) return false;
+    if (!T3.Mesh || !T3.SphereGeometry || !T3.Group || !T3.MeshBasicMaterial || !T3.Texture) return false;
     const scene = globe.scene();
     if (scene.getObjectByName("solar-system")) return true;
     const camera = globe.camera();
@@ -209,38 +210,216 @@ window.RK.getVisitor = function () {
     root.name = "solar-system";
     scene.add(root);
 
-    const starMat = new T3.MeshBasicMaterial({ color: 0xffffff });
-    for (let i = 0; i < 220; i++) {
-      const star = new T3.Mesh(new T3.SphereGeometry(1.1 + Math.random() * 1.6, 6, 6), starMat);
-      const r = 1600 + Math.random() * 2800;
+    const makeTexture = (canvas) => {
+      const texture = new T3.Texture(canvas);
+      texture.needsUpdate = true;
+      texture.flipY = true;
+      texture.minFilter = 1006;
+      texture.magFilter = 1006;
+      return texture;
+    };
+    const paint = (w, h, draw) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      draw(canvas.getContext("2d"), w, h);
+      return makeTexture(canvas);
+    };
+    const rnd = (n) => {
+      const x = Math.sin(n * 127.1) * 43758.5453;
+      return x - Math.floor(x);
+    };
+
+    const planetMaps = {
+      Moon: paint(256, 128, (g, w, h) => {
+        g.fillStyle = "#c5c8d0"; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 90; i++) {
+          const x = rnd(i + 1) * w, y = rnd(i + 8) * h, r = 2 + rnd(i + 3) * 9;
+          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
+          g.fillStyle = rnd(i + 5) > 0.5 ? "rgba(120,124,132,.55)" : "rgba(232,234,238,.45)";
+          g.fill();
+        }
+      }),
+      Mercury: paint(256, 128, (g, w, h) => {
+        g.fillStyle = "#9a958c"; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 140; i++) {
+          const x = rnd(i + 11) * w, y = rnd(i + 19) * h, r = 1.5 + rnd(i + 4) * 8;
+          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
+          g.fillStyle = rnd(i + 2) > 0.45 ? "rgba(70,68,64,.5)" : "rgba(190,186,176,.4)";
+          g.fill();
+          g.strokeStyle = "rgba(50,48,46,.35)"; g.stroke();
+        }
+      }),
+      Venus: paint(256, 128, (g, w, h) => {
+        const grd = g.createLinearGradient(0, 0, 0, h);
+        grd.addColorStop(0, "#f3e2b0"); grd.addColorStop(0.5, "#e8c98a"); grd.addColorStop(1, "#f6e7bc");
+        g.fillStyle = grd; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 18; i++) {
+          g.beginPath();
+          const y = 8 + i * 7;
+          g.moveTo(0, y);
+          for (let x = 0; x <= w; x += 16) g.quadraticCurveTo(x + 8, y + Math.sin(x * 0.08 + i) * 5, x + 16, y);
+          g.strokeStyle = i % 2 ? "rgba(255,244,210,.45)" : "rgba(196,150,78,.28)";
+          g.lineWidth = 4; g.stroke();
+        }
+      }),
+      Mars: paint(256, 128, (g, w, h) => {
+        g.fillStyle = "#c4502c"; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 40; i++) {
+          g.beginPath();
+          g.ellipse(rnd(i + 21) * w, 28 + rnd(i + 7) * 72, 10 + rnd(i) * 22, 6 + rnd(i + 2) * 12, rnd(i + 3), 0, Math.PI * 2);
+          g.fillStyle = rnd(i + 9) > 0.5 ? "rgba(120,42,24,.45)" : "rgba(214,112,64,.35)";
+          g.fill();
+        }
+        g.fillStyle = "rgba(236,232,226,.85)";
+        g.fillRect(0, 0, w, 10); g.fillRect(0, h - 9, w, 9);
+      }),
+      Jupiter: paint(512, 256, (g, w, h) => {
+        const bands = ["#d8b48a", "#c49262", "#edd7b0", "#b9844f", "#e6c89a", "#a56b3c", "#f0dcc0", "#c9a06a", "#8f5a32", "#e2c49a"];
+        bands.forEach((color, i) => { g.fillStyle = color; g.fillRect(0, i * (h / bands.length), w, h / bands.length + 1); });
+        for (let i = 0; i < 16; i++) {
+          g.beginPath();
+          const y = 12 + i * 15;
+          g.moveTo(0, y);
+          for (let x = 0; x <= w; x += 20) g.quadraticCurveTo(x + 10, y + Math.sin(x * 0.04 + i) * 4, x + 20, y);
+          g.strokeStyle = "rgba(90,50,24,.18)"; g.lineWidth = 3; g.stroke();
+        }
+        g.beginPath(); g.ellipse(w * 0.68, h * 0.62, 28, 16, 0, 0, Math.PI * 2);
+        g.fillStyle = "#c4533a"; g.fill();
+        g.beginPath(); g.ellipse(w * 0.68, h * 0.62, 16, 9, 0, 0, Math.PI * 2);
+        g.fillStyle = "#e07858"; g.fill();
+      }),
+      Saturn: paint(256, 128, (g, w, h) => {
+        const bands = ["#f0e2b8", "#e2cc96", "#f6ebc8", "#d7bc82", "#efe0b0", "#cbb27a"];
+        bands.forEach((color, i) => { g.fillStyle = color; g.fillRect(0, i * (h / bands.length), w, h / bands.length + 1); });
+      }),
+      Uranus: paint(256, 128, (g, w, h) => {
+        const grd = g.createLinearGradient(0, 0, 0, h);
+        grd.addColorStop(0, "#b7f0ee"); grd.addColorStop(0.5, "#7fd4d2"); grd.addColorStop(1, "#9ee4e2");
+        g.fillStyle = grd; g.fillRect(0, 0, w, h);
+        g.fillStyle = "rgba(210,250,248,.25)"; g.fillRect(0, h * 0.42, w, 10);
+      }),
+      Neptune: paint(256, 128, (g, w, h) => {
+        const grd = g.createLinearGradient(0, 0, 0, h);
+        grd.addColorStop(0, "#3d6fe0"); grd.addColorStop(0.5, "#2a4fbf"); grd.addColorStop(1, "#4a78e8");
+        g.fillStyle = grd; g.fillRect(0, 0, w, h);
+        g.fillStyle = "rgba(120,170,255,.28)"; g.fillRect(0, h * 0.35, w, 8); g.fillRect(0, h * 0.62, w, 6);
+        g.beginPath(); g.ellipse(w * 0.38, h * 0.55, 18, 10, 0, 0, Math.PI * 2);
+        g.fillStyle = "rgba(18,36,96,.55)"; g.fill();
+      }),
+      Sun: paint(256, 128, (g, w, h) => {
+        g.fillStyle = "#ffd15a"; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 80; i++) {
+          g.beginPath(); g.arc(rnd(i + 31) * w, rnd(i + 17) * h, 3 + rnd(i) * 8, 0, Math.PI * 2);
+          g.fillStyle = rnd(i + 6) > 0.5 ? "rgba(255,236,160,.35)" : "rgba(232,140,40,.22)";
+          g.fill();
+        }
+      })
+    };
+
+    const milkyWay = paint(2048, 1024, (g, w, h) => {
+      const img = g.createImageData(w, h);
+      const data = img.data;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const u = x / w, v = y / h;
+          const towardCenter = Math.exp(-Math.pow((u - 0.5) * 2.6, 2));
+          const bandWidth = 0.022 + towardCenter * 0.055;
+          const dist = Math.abs(v - 0.5);
+          const falloff = Math.exp(-Math.pow(dist / bandWidth, 2));
+          const laneCenter = 0.5 + Math.sin(u * Math.PI * 6) * 0.01;
+          const lane = Math.exp(-Math.pow((v - laneCenter) / 0.012, 2));
+          const rift = Math.exp(-Math.pow((v - 0.5 + 0.018) / 0.016, 2)) * towardCenter;
+          const noise = 0.72 + 0.28 * Math.sin(u * 70 + v * 40) * Math.sin(u * 23 - v * 55);
+          let bright = falloff * (0.028 + towardCenter * 0.09) * noise;
+          bright *= 1 - Math.min(0.88, lane * 0.82 + rift * 0.6);
+          const i = (y * w + x) * 4;
+          data[i] = Math.round(bright * 200);
+          data[i + 1] = Math.round(bright * 184);
+          data[i + 2] = Math.round(bright * 145);
+          data[i + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+      for (let i = 0; i < 1100; i++) {
+        const u = rnd(i + 40);
+        const towardCenter = Math.exp(-Math.pow((u - 0.5) * 2.4, 2));
+        const along = (rnd(i + 41) - 0.5) * (0.04 + towardCenter * 0.09);
+        g.beginPath();
+        g.arc(u * w, (0.5 + along) * h, rnd(i) > 0.94 ? 1.6 : 0.8, 0, Math.PI * 2);
+        g.fillStyle = "rgba(255,255,255," + (0.22 + rnd(i + 42) * 0.45) + ")";
+        g.fill();
+      }
+    });
+
+    const sky = new T3.Mesh(
+      new T3.SphereGeometry(5200, 48, 32),
+      new T3.MeshBasicMaterial({ map: milkyWay, side: 1 })
+    );
+    sky.rotation.z = 1.15;
+    sky.rotation.y = 0.8;
+    sky.rotation.x = 0.42;
+    root.add(sky);
+
+    const addStar = (x, y, z, size, color) => {
+      const star = new T3.Mesh(new T3.SphereGeometry(size, 6, 6), new T3.MeshBasicMaterial({ color }));
+      star.position.set(x, y, z);
+      root.add(star);
+    };
+    for (let i = 0; i < 180; i++) {
+      const r = 3900 + Math.random() * 900;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
-      star.position.set(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));
-      root.add(star);
+      addStar(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi), 0.55 + Math.random() * 0.7, 0xffffff);
+    }
+    const galactic = new T3.Group();
+    galactic.rotation.z = 1.15;
+    galactic.rotation.y = 0.8;
+    galactic.rotation.x = 0.42;
+    root.add(galactic);
+    for (let i = 0; i < 280; i++) {
+      const lon = Math.random() * Math.PI * 2;
+      const towardCenter = Math.exp(-Math.pow(Math.atan2(Math.sin(lon - Math.PI), Math.cos(lon - Math.PI)) * 0.7, 2));
+      const lat = (Math.random() - 0.5) * (0.08 + towardCenter * 0.16);
+      const r = 4000 + Math.random() * 800;
+      const star = new T3.Mesh(new T3.SphereGeometry(0.45 + Math.random() * 0.7, 5, 5), new T3.MeshBasicMaterial({ color: towardCenter > 0.55 ? 0xfff1d2 : 0xffffff }));
+      star.position.set(Math.cos(lon) * Math.cos(lat) * r, Math.sin(lat) * r, Math.sin(lon) * Math.cos(lat) * r);
+      galactic.add(star);
     }
 
     const bodies = [
-      { name: "Moon", radius: 14, orbit: 158, speed: 0.42, tilt: 0.22, phase: 0.9, color: 0xd5d8e0 },
-      { name: "Mercury", radius: 8, orbit: 230, speed: 0.2, tilt: 0.12, phase: 2.2, color: 0xc2b6aa },
-      { name: "Venus", radius: 13, orbit: 285, speed: 0.15, tilt: 0.08, phase: 3.6, color: 0xf0cc7a },
-      { name: "Mars", radius: 11, orbit: 345, speed: 0.12, tilt: 0.11, phase: 5.0, color: 0xd4542a },
-      { name: "Jupiter", radius: 34, orbit: 470, speed: 0.07, tilt: 0.05, phase: 1.4, color: 0xe0b07a },
-      { name: "Saturn", radius: 28, orbit: 590, speed: 0.05, tilt: 0.09, phase: 4.3, color: 0xedd9a4, rings: true },
-      { name: "Uranus", radius: 17, orbit: 710, speed: 0.035, tilt: 0.14, phase: 0.35, color: 0x8ee7e4 },
-      { name: "Neptune", radius: 16, orbit: 820, speed: 0.028, tilt: 0.1, phase: 3.1, color: 0x4d7dff },
-      { name: "Sun", radius: 62, orbit: 1100, speed: 0.012, tilt: 0.04, phase: 2.0, color: 0xffd15a, sun: true }
+      { name: "Moon", radius: 14, orbit: 158, speed: 0.42, tilt: 0.22, phase: 0.9 },
+      { name: "Mercury", radius: 8, orbit: 230, speed: 0.2, tilt: 0.12, phase: 2.2 },
+      { name: "Venus", radius: 13, orbit: 285, speed: 0.15, tilt: 0.08, phase: 3.6 },
+      { name: "Mars", radius: 11, orbit: 345, speed: 0.12, tilt: 0.11, phase: 5.0 },
+      { name: "Jupiter", radius: 34, orbit: 470, speed: 0.07, tilt: 0.05, phase: 1.4 },
+      { name: "Saturn", radius: 28, orbit: 590, speed: 0.05, tilt: 0.09, phase: 4.3, rings: true },
+      { name: "Uranus", radius: 17, orbit: 710, speed: 0.035, tilt: 0.14, phase: 0.35 },
+      { name: "Neptune", radius: 16, orbit: 820, speed: 0.028, tilt: 0.1, phase: 3.1 },
+      { name: "Sun", radius: 62, orbit: 1100, speed: 0.012, tilt: 0.04, phase: 2.0, sun: true }
     ];
 
     const movers = [];
     bodies.forEach(b => {
       const group = new T3.Group();
-      const material = new T3.MeshBasicMaterial({ color: b.color });
-      const mesh = new T3.Mesh(new T3.SphereGeometry(b.radius, 28, 20), material);
+      const material = new T3.MeshBasicMaterial({ map: planetMaps[b.name] });
+      const mesh = new T3.Mesh(new T3.SphereGeometry(b.radius, 36, 24), material);
       group.add(mesh);
       if (b.rings && T3.CircleGeometry) {
+        const ringMap = paint(256, 256, (g, w, h) => {
+          g.clearRect(0, 0, w, h);
+          const cx = w / 2, cy = h / 2;
+          for (let r = 58; r < 124; r++) {
+            const t = (r - 58) / 66;
+            const gap = (r > 78 && r < 86) || (r > 108 && r < 112);
+            const alpha = gap ? 0.08 : 0.35 + 0.4 * Math.sin(t * Math.PI);
+            g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2);
+            g.strokeStyle = "rgba(226,206,150," + alpha + ")";
+            g.lineWidth = 1.4; g.stroke();
+          }
+        });
         const ring = new T3.Mesh(
-          new T3.CircleGeometry(b.radius * 2.05, 48),
-          new T3.MeshBasicMaterial({ color: 0xd9c48a, side: 2, transparent: true, opacity: 0.72 })
+          new T3.CircleGeometry(b.radius * 2.25, 64),
+          new T3.MeshBasicMaterial({ map: ringMap, side: 2, transparent: true, depthWrite: false })
         );
         ring.rotation.x = Math.PI / 2.35;
         group.add(ring);
